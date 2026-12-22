@@ -9,6 +9,9 @@ export interface SlideContentAnimation {
   disabled?: boolean;
 }
 
+/** Ready-made styles; "default" keeps the original look. */
+export type SlideContentVariant = 'default' | 'dark' | 'minimal' | 'rounded' | 'glass';
+
 export interface SlideContentProps {
   /** Accessible name of the slider (aria-label). */
   name?: string;
@@ -27,6 +30,8 @@ export interface SlideContentProps {
   swipe?: boolean;
   /** Change slides with the arrow keys when the focus is in the slider (default true). */
   keyboard?: boolean;
+  /** Ready-made style (default "default"). */
+  variant?: SlideContentVariant;
   /** Height: number in px or any CSS length (default 300px). */
   height?: number | string;
   border?: boolean;

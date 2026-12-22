@@ -23,6 +23,8 @@ const props = defineProps({
   swipe: { type: Boolean, default: true },
   /** Change slides with the arrow keys when the focus is in the slider. */
   keyboard: { type: Boolean, default: true },
+  /** Ready-made style: "dark", "minimal", "rounded" or "glass". */
+  variant: { type: String, default: 'default' },
   /** Height of the slider: number in px or any CSS length (default 300px). */
   height: [Number, String],
   border: Boolean,
@@ -200,7 +202,7 @@ defineExpose({ prev, next, go, activeIndex })
 <template>
   <section
     class="slide-content"
-    :class="[type, { border, squared, swipe }]"
+    :class="[type, `variant-${variant || 'default'}`, { border, squared, swipe }]"
     :style="style"
     :aria-label="name"
     aria-roledescription="carousel"
@@ -247,9 +249,13 @@ defineExpose({ prev, next, go, activeIndex })
 </template>
 
 <style scoped>
+/*
+ * Public variables (--slidecontent-*) always win; the variants only set the
+ * private fallbacks (--sc-*), so a variant can still be customized.
+ */
 .slide-content {
-  background: var(--slidecontent-background, #fff);
-  border-radius: var(--slidecontent-radius, 10px);
+  background: var(--slidecontent-background, var(--sc-background, #fff));
+  border-radius: var(--slidecontent-radius, var(--sc-radius, 10px));
   box-sizing: border-box;
   color: #000;
   height: var(--slidecontent-height, 300px);
@@ -283,11 +289,12 @@ defineExpose({ prev, next, go, activeIndex })
 
 .btn {
   align-items: center;
-  background: var(--slidecontent-button-background, #fff);
-  border: 1px solid var(--slidecontent-button-color, #444);
+  backdrop-filter: var(--sc-button-filter, none);
+  background: var(--slidecontent-button-background, var(--sc-button-background, #fff));
+  border: 1px solid var(--slidecontent-button-border, var(--sc-button-border, #444));
   border-radius: 100%;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5), 0 0 10px 10px rgba(0, 0, 0, 0.1);
-  color: var(--slidecontent-button-color, #444);
+  box-shadow: var(--sc-button-shadow, 0 0 0 2px rgba(255, 255, 255, 0.5), 0 0 10px 10px rgba(0, 0, 0, 0.1));
+  color: var(--slidecontent-button-color, var(--sc-button-color, #444));
   cursor: pointer;
   display: flex;
   height: 40px;
@@ -303,10 +310,10 @@ defineExpose({ prev, next, go, activeIndex })
 
 .btn:hover:not(:disabled),
 .btn:focus-visible {
-  background: var(--slidecontent-button-color, #444);
-  border-color: var(--slidecontent-button-background, #fff);
-  box-shadow: 0 0 10px 10px rgba(255, 255, 255, 0.5);
-  color: var(--slidecontent-button-background, #fff);
+  background: var(--sc-button-hover-background, var(--slidecontent-button-color, var(--sc-button-color, #444)));
+  border-color: var(--slidecontent-button-background, var(--sc-button-background, #fff));
+  box-shadow: var(--sc-button-shadow-hover, 0 0 10px 10px rgba(255, 255, 255, 0.5));
+  color: var(--sc-button-hover-color, var(--slidecontent-button-background, var(--sc-button-background, #fff)));
   transform: translateY(-50%) scale(1.2);
 }
 
@@ -332,6 +339,7 @@ defineExpose({ prev, next, go, activeIndex })
 }
 
 .slide-bullets {
+  align-items: center;
   bottom: 20px;
   display: flex;
   justify-content: center;
@@ -342,18 +350,93 @@ defineExpose({ prev, next, go, activeIndex })
 }
 
 .bullet {
-  background-color: var(--slidecontent-bullet-color, #fff);
-  border: 2px solid var(--slidecontent-bullet-color, #fff);
+  background-color: var(--slidecontent-bullet-color, var(--sc-bullet-color, #fff));
+  border: 2px solid var(--slidecontent-bullet-color, var(--sc-bullet-color, #fff));
   border-radius: 10px;
+  box-sizing: content-box;
   cursor: pointer;
-  height: 10px;
+  height: var(--slidecontent-bullet-height, var(--sc-bullet-height, 10px));
   margin: 0 5px;
   padding: 0;
-  width: 30px;
+  transition: 0.3s all;
+  width: var(--slidecontent-bullet-width, var(--sc-bullet-width, 30px));
 }
 
 .bullet.active {
-  background-color: var(--slidecontent-bullet-active-color, rgba(68, 68, 68, 0.5));
+  background-color: var(--slidecontent-bullet-active-color, var(--sc-bullet-active-color, rgba(68, 68, 68, 0.5)));
   cursor: default;
+}
+
+/* Ready-made variants */
+
+.slide-content.variant-dark {
+  --sc-background: #111;
+  --sc-button-background: #222;
+  --sc-button-border: #555;
+  --sc-button-color: #fff;
+  --sc-button-shadow: 0 0 10px 4px rgba(0, 0, 0, 0.4);
+  --sc-button-shadow-hover: 0 0 10px 6px rgba(0, 0, 0, 0.5);
+  --sc-bullet-color: #555;
+  --sc-bullet-active-color: #fff;
+  --sc-title-background: rgba(0, 0, 0, 0.45);
+  --sc-title-box-shadow: none;
+  --sc-title-color: #fff;
+  --sc-title-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  color: #fff;
+}
+
+.slide-content.variant-minimal {
+  --sc-radius: 0;
+  --sc-button-background: transparent;
+  --sc-button-border: transparent;
+  --sc-button-color: #fff;
+  --sc-button-shadow: none;
+  --sc-button-shadow-hover: none;
+  --sc-button-hover-background: rgba(0, 0, 0, 0.35);
+  --sc-button-hover-color: #fff;
+  --sc-bullet-color: rgba(255, 255, 255, 0.5);
+  --sc-bullet-active-color: #fff;
+  --sc-bullet-height: 3px;
+  --sc-bullet-width: 24px;
+}
+
+.slide-content.variant-minimal .btn {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.slide-content.variant-minimal .bullet {
+  border-width: 0;
+}
+
+.slide-content.variant-rounded {
+  --sc-radius: 24px;
+  --sc-bullet-height: 10px;
+  --sc-bullet-width: 10px;
+}
+
+.slide-content.variant-rounded .bullet.active {
+  width: calc(var(--slidecontent-bullet-width, var(--sc-bullet-width)) * 3);
+}
+
+.slide-content.variant-glass {
+  --sc-radius: 16px;
+  --sc-button-background: rgba(255, 255, 255, 0.25);
+  --sc-button-border: rgba(255, 255, 255, 0.5);
+  --sc-button-color: #fff;
+  --sc-button-filter: blur(8px);
+  --sc-button-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  --sc-button-shadow-hover: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --sc-button-hover-background: rgba(255, 255, 255, 0.9);
+  --sc-button-hover-color: #222;
+  --sc-bullet-color: rgba(255, 255, 255, 0.4);
+  --sc-bullet-active-color: #fff;
+  --sc-bullet-height: 8px;
+  --sc-bullet-width: 8px;
+  --sc-title-background: rgba(255, 255, 255, 0.3);
+  --sc-title-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.slide-content.variant-glass .bullet {
+  border-color: transparent;
 }
 </style>

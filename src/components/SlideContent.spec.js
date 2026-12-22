@@ -198,4 +198,9 @@ describe('SlideContent', () => {
       delete window.matchMedia
     }
   })
+
+  it('applies the variant class', () => {
+    expect(mountSlides({ variant: 'glass' }).classes()).toContain('variant-glass')
+    expect(mountSlides().classes()).toContain('variant-default')
+  })
 })

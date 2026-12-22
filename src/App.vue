@@ -3,6 +3,8 @@ import Nucleus, { NucleusBox, NucleusCode } from 'nucleus-vue'
 import { SlideContent, SlideItem } from './main-slidecontent'
 import { configApp } from './App.config'
 
+const variants = ['dark', 'minimal', 'rounded', 'glass']
+
 const images = {
   ermelino: '/assets/ermelino.jpg',
   favela: '/assets/faveladascriancas.jpg',
@@ -97,6 +99,23 @@ const images = {
       </SlideContent>
     </NucleusBox>
 
+    <NucleusBox class="example" title="Ready-made styles: prop variant">
+      <NucleusCode language="html">
+        {{`<SlideContent variant="dark" :nav="true">...</SlideContent>
+<SlideContent variant="minimal" :nav="true">...</SlideContent>
+<SlideContent variant="rounded" :nav="true">...</SlideContent>
+<SlideContent variant="glass" :nav="true">...</SlideContent>`}}
+      </NucleusCode>
+      <template v-for="variant in variants" :key="variant">
+        <h3>{{ variant }}</h3>
+        <SlideContent :name="`Variant ${variant}`" :variant="variant" :nav="true" :height="220">
+          <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+          <SlideItem class="favela" title="Faith in God" :img="images.favela" />
+          <SlideItem :img="images.newYork" />
+        </SlideContent>
+      </template>
+    </NucleusBox>
+
     <NucleusBox class="example" title="Style with CSS variables">
       <NucleusCode language="css">
         {{`.my-slides {
@@ -176,7 +195,8 @@ const images = {
   flex-direction: column;
   gap: 1rem;
 }
-.example p {
+.example p,
+.example h3 {
   margin: 0;
 }
 .example .slide-content {

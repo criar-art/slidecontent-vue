@@ -55,6 +55,7 @@ createApp(App).use(SlideContentVue).mount('#app');
 | `swipe` | `boolean` | `true` | Change slides by dragging with mouse, pen or touch |
 | `keyboard` | `boolean` | `true` | Change slides with the ← → keys when the focus is in the slider |
 | `height` | `number \| string` | `300px` | Height of the slider (number in px or any CSS length) |
+| `variant` | `'default' \| 'dark' \| 'minimal' \| 'rounded' \| 'glass'` | `'default'` | Ready-made style |
 | `border` | `boolean` | `false` | Border and shadow around the slider |
 | `squared` | `boolean` | `false` | Square corners |
 | `type` | `string` | | Extra class for the root element |
@@ -77,7 +78,21 @@ Event `change`: index of the visible slide.
 
 ## Styles
 
-CSS variables, set on the slider or any parent:
+Ready-made styles with the `variant` prop:
+
+| Variant | Look |
+| --- | --- |
+| `default` | White round buttons and bar bullets |
+| `dark` | Dark background, dark buttons, white active bullet |
+| `minimal` | No button background, thin line bullets, square corners |
+| `rounded` | Large corners, dot bullets with a long active dot |
+| `glass` | Frosted translucent buttons and dot bullets |
+
+```vue
+<SlideContent variant="glass" :nav="true">...</SlideContent>
+```
+
+CSS variables, set on the slider or any parent (they also customize a variant):
 
 | Variable | Default |
 | --- | --- |
@@ -88,8 +103,13 @@ CSS variables, set on the slider or any parent:
 | `--slidecontent-transition` | `0.3s` |
 | `--slidecontent-button-color` | `#444` |
 | `--slidecontent-button-background` | `#fff` |
+| `--slidecontent-button-border` | `#444` |
 | `--slidecontent-bullet-color` | `#fff` |
 | `--slidecontent-bullet-active-color` | `rgba(68, 68, 68, 0.5)` |
+| `--slidecontent-bullet-width` | `30px` |
+| `--slidecontent-bullet-height` | `10px` |
+| `--slidecontent-title-color` | inherited |
+| `--slidecontent-title-background` | `rgba(255, 255, 255, 0.2)` |
 
 Prop animation
 ```vue

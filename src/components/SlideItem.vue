@@ -125,8 +125,9 @@ img {
 
 h1 {
   backdrop-filter: blur(5px);
-  background: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 10px 5px rgba(255, 255, 255, 0.5);
+  background: var(--slidecontent-title-background, var(--sc-title-background, rgba(255, 255, 255, 0.2)));
+  box-shadow: var(--sc-title-box-shadow, 0 0 10px 5px rgba(255, 255, 255, 0.5));
+  color: var(--slidecontent-title-color, var(--sc-title-color, inherit));
   box-sizing: border-box;
   font-size: 2em;
   font-weight: normal;
@@ -136,7 +137,7 @@ h1 {
   pointer-events: none;
   position: absolute;
   text-align: center;
-  text-shadow: 1px 1px #fff, -1px -1px #fff, 1px -1px #fff, -1px 1px #fff, 0 0 5px #fff;
+  text-shadow: var(--sc-title-shadow, 1px 1px #fff, -1px -1px #fff, 1px -1px #fff, -1px 1px #fff, 0 0 5px #fff);
   top: 50%;
   transform: translateX(-50%) translateY(-50%);
   user-select: none;
