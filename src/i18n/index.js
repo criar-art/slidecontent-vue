@@ -2,11 +2,13 @@ import { nextTick } from 'vue';
 import { createI18n } from 'vue-i18n';
 
 let i18n;
+let ready = Promise.resolve();
 
 export const SUPPORT_LOCALES = ['pt-BR', 'en-US', 'es-ES', 'fr-FR', 'ru-RU', 'zh-CN'];
 
-export function setI18nLanguage(locale) {
-  loadLocaleMessages(locale);
+// Loads the messages first, so the page never shows raw translation keys
+export async function setI18nLanguage(locale) {
+  await loadLocaleMessages(locale);
 
   if (i18n.mode === 'legacy') {
     i18n.global.locale = locale;
@@ -41,7 +43,12 @@ export default function setupI18n() {
       fallbackLocale: 'pt-BR'
     });
 
-    setI18nLanguage(locale);
+    ready = setI18nLanguage(locale);
   }
   return i18n;
+}
+
+// Resolves once the messages of the starting language are loaded
+export function i18nReady() {
+  return ready;
 }
