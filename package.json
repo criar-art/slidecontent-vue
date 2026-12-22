@@ -1,31 +1,42 @@
 {
   "name": "slidecontent-vue",
-  "version": "1.4.0",
-  "private": false,
-  "author": "lucasferreiralimax",
-  "repository": "https://github.com/criar-art/slidecontent-vue",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Content slider component for Vue 3: navigation buttons, bullets, swipe and automatic animation",
+  "author": "lucasferreiralimax (https://github.com/lucasferreiralimax)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/criar-art/slidecontent-vue.git"
+  },
   "bugs": {
     "url": "https://github.com/criar-art/slidecontent-vue/issues"
   },
+  "homepage": "https://slidecontent-vuejs.web.app",
+  "keywords": [
+    "vue",
+    "components",
+    "slide",
+    "slider",
+    "carousel",
+    "slidecontent",
+    "ui"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:module": "vite build --config vite-module.config.js && npm run dist:package",
     "preview": "vite preview --port 5050",
-    "test:unit": "vitest --config ./vitest.config.js",
+    "test:unit": "vitest",
     "test:e2e": "start-server-and-test preview http://127.0.0.1:5050/ 'cypress open'",
     "test:e2e:ci": "start-server-and-test preview http://127.0.0.1:5050/ 'cypress run'",
-    "lint": "eslint . --fix"
-  },
-  "dependencies": {
-    "hammerjs": "^2.0.8",
-    "vue": "^3.5.48",
-    "vue-i18n": "^11.5.3",
-    "vue-router": "^5.7.6"
+    "lint": "eslint . --fix",
+    "dist:package": "node scripts/post-build.js",
+    "publish": "cd dist && npm pub && cd .."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-vue": "^6.1.2",
-    "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/test-utils": "^2.6.0",
     "cypress": "^16.6.0",
     "eslint": "^10.17.0",
@@ -33,12 +44,12 @@
     "eslint-plugin-vue": "^10.14.0",
     "globals": "^17.0.0",
     "jsdom": "^31.3.0",
-    "prettier": "^3.10.3",
-    "pug": "^3.0.4",
+    "jsonminify": "^0.4.2",
+    "nucleus-vue": "^2.2.0",
     "start-server-and-test": "^3.0.13",
-    "stylus": "^0.64.0",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
-  },
-  "type": "module"
+    "vite-plugin-css-injected-by-js": "^5.0.3",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
+  }
 }

@@ -1,8 +1,9 @@
 describe('Home', () => {
-  it('renders header, slides and footer', () => {
+  it('renders the examples and navigates', () => {
     cy.visit('/')
-    cy.get('header.header').should('exist')
-    cy.get('.slide-title').should('have.length.greaterThan', 0)
-    cy.get('.footer').should('exist')
+    cy.get('.slide-content').should('have.length.greaterThan', 0)
+    cy.get('.slide-content').first().find('.slide-item.actived h1').should('have.text', 'Faith in God')
+    cy.get('.slide-content').first().find('.btn.next').click()
+    cy.get('.slide-content').first().find('.slide-item.actived img').should('have.attr', 'src', '/assets/motorcycle.jpg')
   })
 })
