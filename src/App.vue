@@ -84,9 +84,38 @@ const images = {
       </SlideContent>
     </NucleusBox>
 
+    <NucleusBox class="example" title="Props loop, bullets and height">
+      <NucleusCode language="html">
+        {{`<SlideContent name="Example 6" :loop="false" bullets :height="400" :animation="{ disabled: true }">
+  ...
+</SlideContent>`}}
+      </NucleusCode>
+      <SlideContent name="Example 6" :loop="false" bullets :height="400" :animation="{ disabled: true }">
+        <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+        <SlideItem class="favela" title="Faith in God" :img="images.favela" />
+        <SlideItem :img="images.motorcycle" />
+      </SlideContent>
+    </NucleusBox>
+
+    <NucleusBox class="example" title="Style with CSS variables">
+      <NucleusCode language="css">
+        {{`.my-slides {
+  --slidecontent-height: 250px;
+  --slidecontent-radius: 24px;
+  --slidecontent-transition: 1s;
+  --slidecontent-button-color: #41b883;
+  --slidecontent-bullet-active-color: #41b883;
+}`}}
+      </NucleusCode>
+      <SlideContent class="my-slides" name="Example 7" :nav="true">
+        <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+        <SlideItem class="favela" title="Faith in God" :img="images.favela" />
+      </SlideContent>
+    </NucleusBox>
+
     <NucleusBox class="example" title="Slides with links and hidden titles">
       <NucleusCode language="html">
-        {{`<SlideContent name="Example 6" :nav="true">
+        {{`<SlideContent name="Example 8" :nav="true">
   <SlideItem
     title="slidecontent-vue on GitHub"
     img="/assets/new-york.jpg"
@@ -96,7 +125,7 @@ const images = {
   <SlideItem title="Motorcycle" img="/assets/motorcycle.jpg" titleHidden />
 </SlideContent>`}}
       </NucleusCode>
-      <SlideContent name="Example 6" :nav="true">
+      <SlideContent name="Example 8" :nav="true">
         <SlideItem
           title="slidecontent-vue on GitHub"
           :img="images.newYork"
@@ -110,7 +139,7 @@ const images = {
     <NucleusBox class="example" title="Labels of the buttons">
       <NucleusCode language="html">
         {{`<SlideContent
-  name="Exemplo 7"
+  name="Exemplo 9"
   :nav="true"
   labelPrev="Slide anterior"
   labelNext="Próximo slide"
@@ -120,7 +149,7 @@ const images = {
 </SlideContent>`}}
       </NucleusCode>
       <SlideContent
-        name="Exemplo 7"
+        name="Exemplo 9"
         :nav="true"
         labelPrev="Slide anterior"
         labelNext="Próximo slide"
@@ -134,7 +163,8 @@ const images = {
 
     <NucleusBox class="example" title="How it works">
       <p>Each <code>SlideItem</code> registers itself in the parent <code>SlideContent</code>, in page order. The first item with <code>actived</code> starts visible, otherwise the first item.</p>
-      <p>Slides change by the buttons, the bullets, a swipe (mouse, pen or touch) or the automatic animation, every 6 seconds by default. A manual change restarts the countdown.</p>
+      <p>Slides change by the buttons, the bullets, a swipe (mouse, pen or touch), the arrow keys or the automatic animation, every 6 seconds by default. A manual change restarts the countdown.</p>
+      <p>The animation pauses while the mouse is over the slider or the focus is inside it, and does not run when the system asks for reduced motion.</p>
       <p>The <code>change</code> event sends the index of the visible slide.</p>
     </NucleusBox>
   </Nucleus>
@@ -151,6 +181,13 @@ const images = {
 }
 .example .slide-content {
   width: 100%;
+}
+.my-slides {
+  --slidecontent-height: 250px;
+  --slidecontent-radius: 24px;
+  --slidecontent-transition: 1s;
+  --slidecontent-button-color: #41b883;
+  --slidecontent-bullet-active-color: #41b883;
 }
 .favela h1 {
   font-family: 'Great Vibes', cursive;

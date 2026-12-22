@@ -93,7 +93,7 @@ onBeforeUnmount(() => context?.unregister(self))
   opacity: 0;
   pointer-events: none;
   position: absolute;
-  transition: 0.3s;
+  transition: opacity var(--slidecontent-transition, 0.3s);
 }
 
 .slide-item.actived {
@@ -117,9 +117,10 @@ onBeforeUnmount(() => context?.unregister(self))
 }
 
 img {
-  min-height: 100%;
-  min-width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
+  width: 100%;
 }
 
 h1 {

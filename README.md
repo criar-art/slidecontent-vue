@@ -47,8 +47,14 @@ createApp(App).use(SlideContentVue).mount('#app');
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | | Accessible name of the slider (`aria-label`) |
-| `nav` | `boolean` | `false` | Show the previous/next buttons and the bullets |
+| `nav` | `boolean` | `false` | Show the previous/next buttons (and the bullets) |
+| `bullets` | `boolean` | same as `nav` | Show the bullets |
 | `animation` | `{ time?, direction?, disabled? }` | `{ time: 6000, direction: 'next' }` | Automatic animation: interval in ms, `'next'` or `'prev'`, or `disabled: true` |
+| `loop` | `boolean` | `true` | Go from the last slide back to the first; without it the arrows stop at the ends and the animation stops at the last slide |
+| `pauseOnHover` | `boolean` | `true` | Pause the animation while the mouse is over the slider |
+| `swipe` | `boolean` | `true` | Change slides by dragging with mouse, pen or touch |
+| `keyboard` | `boolean` | `true` | Change slides with the ← → keys when the focus is in the slider |
+| `height` | `number \| string` | `300px` | Height of the slider (number in px or any CSS length) |
 | `border` | `boolean` | `false` | Border and shadow around the slider |
 | `squared` | `boolean` | `false` | Square corners |
 | `type` | `string` | | Extra class for the root element |
@@ -64,10 +70,26 @@ Event `change`: index of the visible slide.
 | --- | --- | --- |
 | `title` | `string` | Title over the image, also its alt text |
 | `img` | `string` | Image URL |
-| `url` | `string` | Makes the slide a link |
+| `url` | `string` | Makes the slide a link (only relative, `http`, `https`, `mailto` and `tel` URLs) |
 | `target` | `string` | Link target (`_blank` adds `rel="noopener noreferrer"`) |
 | `actived` | `boolean` | Starts as the visible slide (the `actived` class also works) |
 | `titleHidden` | `boolean` | Hide the title, keeping it as alt text |
+
+## Styles
+
+CSS variables, set on the slider or any parent:
+
+| Variable | Default |
+| --- | --- |
+| `--slidecontent-height` | `300px` |
+| `--slidecontent-max-width` | `1000px` |
+| `--slidecontent-radius` | `10px` |
+| `--slidecontent-background` | `#fff` |
+| `--slidecontent-transition` | `0.3s` |
+| `--slidecontent-button-color` | `#444` |
+| `--slidecontent-button-background` | `#fff` |
+| `--slidecontent-bullet-color` | `#fff` |
+| `--slidecontent-bullet-active-color` | `rgba(68, 68, 68, 0.5)` |
 
 Prop animation
 ```vue
@@ -90,6 +112,13 @@ Props border and squared
 </SlideContent>
 ```
 
+Without loop, with bullets only and a custom height
+```vue
+<SlideContent :loop="false" bullets :height="400" :animation="{ disabled: true }">
+  ...
+</SlideContent>
+```
+
 Slide with link
 ```vue
 <SlideItem
@@ -102,7 +131,9 @@ Slide with link
 
 ### How it works
 Each `SlideItem` registers itself in the parent `SlideContent`, in page order. The first item with `actived` starts visible, otherwise the first item.
-A manual change (button, bullet or swipe) restarts the animation countdown, and a swipe never opens the link of the slide.
+A manual change (button, bullet, swipe or arrow key) restarts the animation countdown, and a swipe never opens the link of the slide.
+
+Accessibility: the animation pauses while the mouse is over the slider or the focus is inside it, and does not run when the system asks for reduced motion (`prefers-reduced-motion`). Changes made by the user are announced by screen readers, the automatic ones are not.
 
 ## Development
 

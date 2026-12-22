@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, provide, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { slideContentKey } from './context'
 
 defineOptions({ name: 'SlideContent' })
@@ -9,10 +9,22 @@ const props = defineProps({
   name: String,
   /** Extra class for the root, kept for compatibility (e.g. "infinite"). */
   type: String,
-  /** Show the previous/next buttons and the bullets. */
+  /** Show the previous/next buttons (and the bullets, unless `bullets` says otherwise). */
   nav: Boolean,
+  /** Show the bullets; follows `nav` when not set. */
+  bullets: { type: Boolean, default: undefined },
   /** { time?: number, direction?: 'next' | 'prev', disabled?: boolean } */
   animation: Object,
+  /** Go from the last slide back to the first (and the other way round). */
+  loop: { type: Boolean, default: true },
+  /** Pause the animation while the mouse is over the slider. */
+  pauseOnHover: { type: Boolean, default: true },
+  /** Change slides by dragging with mouse, pen or touch. */
+  swipe: { type: Boolean, default: true },
+  /** Change slides with the arrow keys when the focus is in the slider. */
+  keyboard: { type: Boolean, default: true },
+  /** Height of the slider: number in px or any CSS length (default 300px). */
+  height: [Number, String],
   border: Boolean,
   squared: Boolean,
   labelPrev: { type: String, default: 'Previous slide' },
@@ -31,6 +43,15 @@ const active = shallowRef(null)
 let hasInitial = false
 
 const activeIndex = computed(() => items.value.indexOf(active.value))
+const total = computed(() => items.value.length)
+const canPrev = computed(() => total.value > 1 && (props.loop || activeIndex.value > 0))
+const canNext = computed(() => total.value > 1 && (props.loop || activeIndex.value < total.value - 1))
+const showBullets = computed(() => props.bullets ?? props.nav)
+const style = computed(() => {
+  if (props.height === undefined || props.height === '') return undefined
+  const height = typeof props.height === 'number' ? `${props.height}px` : props.height
+  return { '--slidecontent-height': height }
+})
 
 function register(item) {
   items.value = [...items.value, item].sort((a, b) =>
@@ -55,30 +76,45 @@ provide(slideContentKey, {
   isActive: (item) => active.value === item,
 })
 
+/** Shows the slide at `index`; returns false when there is nowhere to go. */
 function go(index) {
-  const total = items.value.length
-  if (!total) return
-  const next = ((index % total) + total) % total
+  const count = total.value
+  if (!count) return false
+  const next = props.loop ? ((index % count) + count) % count : Math.min(Math.max(index, 0), count - 1)
+  if (next === activeIndex.value) return false
   active.value = items.value[next]
   emit('change', next)
+  return true
 }
 
 const prev = () => go(activeIndex.value - 1)
 const next = () => go(activeIndex.value + 1)
 
-// Automatic animation
+// Automatic animation: paused while hovered or focused, and off when the
+// user asks the system for reduced motion
 let timer = null
+const autoplaying = ref(false)
+let hovered = false
+let focused = false
 const time = computed(() => (props.animation?.disabled ? 0 : props.animation?.time ?? DEFAULT_TIME))
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 function stopTimer() {
   clearInterval(timer)
   timer = null
+  autoplaying.value = false
 }
 
 function startTimer() {
   stopTimer()
-  if (time.value > 0) {
-    timer = setInterval(() => (props.animation?.direction === 'prev' ? prev() : next()), time.value)
+  if (time.value > 0 && !hovered && !focused && !reducedMotion()) {
+    timer = setInterval(() => {
+      const moved = props.animation?.direction === 'prev' ? prev() : next()
+      // Without loop the animation stops at the end
+      if (!moved) stopTimer()
+    }, time.value)
+    autoplaying.value = true
   }
 }
 
@@ -90,14 +126,14 @@ function userGo(action) {
 
 onMounted(startTimer)
 onBeforeUnmount(stopTimer)
-watch(() => [time.value, props.animation?.direction], startTimer)
+watch(() => [time.value, props.animation?.direction, props.loop], startTimer)
 
 // Swipe with mouse, pen or touch (vertical scrolling stays with the browser)
 let startX = null
 let dragged = false
 
 function onPointerDown(event) {
-  if (event.button !== 0) return
+  if (!props.swipe || event.button !== 0) return
   startX = event.clientX
   dragged = false
 }
@@ -117,6 +153,38 @@ function onPointerUp() {
   startX = null
 }
 
+function onPointerEnter(event) {
+  if (!props.pauseOnHover || event.pointerType !== 'mouse') return
+  hovered = true
+  stopTimer()
+}
+
+function onPointerLeave() {
+  startX = null
+  if (!hovered) return
+  hovered = false
+  startTimer()
+}
+
+function onFocusIn() {
+  focused = true
+  stopTimer()
+}
+
+function onFocusOut(event) {
+  if (event.currentTarget.contains(event.relatedTarget)) return
+  focused = false
+  startTimer()
+}
+
+function onKeydown(event) {
+  if (!props.keyboard) return
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault()
+    userGo(event.key === 'ArrowLeft' ? prev : next)
+  }
+}
+
 // A swipe must not also open the link of the slide under the pointer
 function onClickCapture(event) {
   if (dragged) {
@@ -132,68 +200,74 @@ defineExpose({ prev, next, go, activeIndex })
 <template>
   <section
     class="slide-content"
-    :class="[type, { border, squared }]"
+    :class="[type, { border, squared, swipe }]"
+    :style="style"
     :aria-label="name"
     aria-roledescription="carousel"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
     @pointercancel="onPointerUp"
-    @pointerleave="onPointerUp"
+    @pointerenter="onPointerEnter"
+    @pointerleave="onPointerLeave"
+    @focusin="onFocusIn"
+    @focusout="onFocusOut"
+    @keydown="onKeydown"
     @click.capture="onClickCapture"
     @dragstart.prevent
   >
-    <div class="slide-slots">
+    <div class="slide-slots" :aria-live="autoplaying ? 'off' : 'polite'">
       <slot />
     </div>
-    <template v-if="nav">
-      <div class="slide-navigation">
-        <button class="btn prev" type="button" :aria-label="labelPrev" @click="userGo(prev)">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
-          </svg>
-        </button>
-        <button class="btn next" type="button" :aria-label="labelNext" @click="userGo(next)">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <path fill="currentColor" d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z" />
-          </svg>
-        </button>
-      </div>
-      <div class="slide-bullets">
-        <button
-          v-for="(item, index) in items"
-          :key="index"
-          class="bullet"
-          type="button"
-          :class="{ active: index === activeIndex }"
-          :aria-label="`${labelBullet} ${index + 1}`"
-          :aria-current="index === activeIndex ? 'true' : undefined"
-          @click="userGo(() => go(index))"
-        />
-      </div>
-    </template>
+    <div v-if="nav" class="slide-navigation">
+      <button class="btn prev" type="button" :aria-label="labelPrev" :disabled="!canPrev" @click="userGo(prev)">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+        </svg>
+      </button>
+      <button class="btn next" type="button" :aria-label="labelNext" :disabled="!canNext" @click="userGo(next)">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path fill="currentColor" d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z" />
+        </svg>
+      </button>
+    </div>
+    <div v-if="showBullets" class="slide-bullets">
+      <button
+        v-for="(item, index) in items"
+        :key="index"
+        class="bullet"
+        type="button"
+        :class="{ active: index === activeIndex }"
+        :aria-label="`${labelBullet} ${index + 1}`"
+        :aria-current="index === activeIndex ? 'true' : undefined"
+        @click="userGo(() => go(index))"
+      />
+    </div>
   </section>
 </template>
 
 <style scoped>
 .slide-content {
-  background: #fff;
-  border-radius: 10px;
+  background: var(--slidecontent-background, #fff);
+  border-radius: var(--slidecontent-radius, 10px);
   box-sizing: border-box;
   color: #000;
-  cursor: grab;
+  height: var(--slidecontent-height, 300px);
   margin: 0 auto;
   max-height: 100vh;
-  max-width: 1000px;
-  min-height: 300px;
+  max-width: var(--slidecontent-max-width, 1000px);
   overflow: hidden;
   position: relative;
-  touch-action: pan-y;
-  user-select: none;
   width: calc(100% - 20px);
 }
 
-.slide-content:active {
+.slide-content.swipe {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.slide-content.swipe:active {
   cursor: grabbing;
 }
 
@@ -209,11 +283,11 @@ defineExpose({ prev, next, go, activeIndex })
 
 .btn {
   align-items: center;
-  background: #fff;
-  border: 1px solid #444;
+  background: var(--slidecontent-button-background, #fff);
+  border: 1px solid var(--slidecontent-button-color, #444);
   border-radius: 100%;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5), 0 0 10px 10px rgba(0, 0, 0, 0.1);
-  color: #444;
+  color: var(--slidecontent-button-color, #444);
   cursor: pointer;
   display: flex;
   height: 40px;
@@ -227,20 +301,25 @@ defineExpose({ prev, next, go, activeIndex })
   z-index: 2;
 }
 
-.btn:hover,
+.btn:hover:not(:disabled),
 .btn:focus-visible {
-  background: #444;
-  border-color: #fff;
+  background: var(--slidecontent-button-color, #444);
+  border-color: var(--slidecontent-button-background, #fff);
   box-shadow: 0 0 10px 10px rgba(255, 255, 255, 0.5);
-  color: #fff;
+  color: var(--slidecontent-button-background, #fff);
   transform: translateY(-50%) scale(1.2);
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
 .prev {
   left: 10px;
 }
 
-.prev:active {
+.prev:active:not(:disabled) {
   transform: translateX(-5px) translateY(-50%) scale(1.2);
 }
 
@@ -248,7 +327,7 @@ defineExpose({ prev, next, go, activeIndex })
   right: 10px;
 }
 
-.next:active {
+.next:active:not(:disabled) {
   transform: translateX(5px) translateY(-50%) scale(1.2);
 }
 
@@ -263,8 +342,8 @@ defineExpose({ prev, next, go, activeIndex })
 }
 
 .bullet {
-  background-color: #fff;
-  border: 2px solid #fff;
+  background-color: var(--slidecontent-bullet-color, #fff);
+  border: 2px solid var(--slidecontent-bullet-color, #fff);
   border-radius: 10px;
   cursor: pointer;
   height: 10px;
@@ -274,7 +353,7 @@ defineExpose({ prev, next, go, activeIndex })
 }
 
 .bullet.active {
-  background-color: rgba(68, 68, 68, 0.5);
+  background-color: var(--slidecontent-bullet-active-color, rgba(68, 68, 68, 0.5));
   cursor: default;
 }
 </style>

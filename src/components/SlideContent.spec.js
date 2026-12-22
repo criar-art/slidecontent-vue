@@ -105,4 +105,97 @@ describe('SlideContent', () => {
     await wrapper.trigger('pointermove', { clientX: 200 })
     expect(activeTitle(wrapper)).toBe('A')
   })
+
+  it('stops at the ends without loop', async () => {
+    const wrapper = mountSlides({ nav: true, loop: false })
+    await nextTick()
+    expect(wrapper.find('.btn.prev').attributes('disabled')).toBeDefined()
+    await wrapper.find('.btn.next').trigger('click')
+    await wrapper.find('.btn.next').trigger('click')
+    expect(activeTitle(wrapper)).toBe('C')
+    expect(wrapper.find('.btn.next').attributes('disabled')).toBeDefined()
+  })
+
+  it('stops the animation at the end without loop', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountSlides({ loop: false, animation: { time: 1000 } })
+    await nextTick()
+    vi.advanceTimersByTime(10000)
+    await nextTick()
+    expect(activeTitle(wrapper)).toBe('C')
+  })
+
+  it('shows the bullets apart from the arrows', async () => {
+    const onlyBullets = mountSlides({ bullets: true })
+    const onlyArrows = mountSlides({ nav: true, bullets: false })
+    await nextTick()
+    expect(onlyBullets.find('.btn').exists()).toBe(false)
+    expect(onlyBullets.findAll('.bullet')).toHaveLength(3)
+    expect(onlyArrows.find('.btn').exists()).toBe(true)
+    expect(onlyArrows.find('.bullet').exists()).toBe(false)
+  })
+
+  it('does not emit change for the current slide', async () => {
+    const wrapper = mountSlides({ nav: true })
+    await nextTick()
+    await wrapper.findAll('.bullet')[0].trigger('click')
+    expect(wrapper.emitted('change')).toBeUndefined()
+  })
+
+  it('sets the height', () => {
+    expect(mountSlides({ height: 400 }).attributes('style')).toContain('--slidecontent-height: 400px')
+    expect(mountSlides({ height: '50vh' }).attributes('style')).toContain('--slidecontent-height: 50vh')
+  })
+
+  it('changes slide with the arrow keys, unless keyboard is off', async () => {
+    const wrapper = mountSlides()
+    const off = mountSlides({ keyboard: false })
+    await nextTick()
+    await wrapper.trigger('keydown', { key: 'ArrowRight' })
+    await off.trigger('keydown', { key: 'ArrowRight' })
+    expect(activeTitle(wrapper)).toBe('B')
+    expect(activeTitle(off)).toBe('A')
+  })
+
+  it('ignores swipes when swipe is off', async () => {
+    const wrapper = mountSlides({ swipe: false })
+    await nextTick()
+    await wrapper.trigger('pointerdown', { button: 0, clientX: 300 })
+    await wrapper.trigger('pointermove', { clientX: 100 })
+    expect(activeTitle(wrapper)).toBe('A')
+  })
+
+  it('pauses the animation while hovered or focused', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountSlides({ animation: { time: 1000 } })
+    await nextTick()
+    await wrapper.trigger('pointerenter', { pointerType: 'mouse' })
+    vi.advanceTimersByTime(3000)
+    await nextTick()
+    expect(activeTitle(wrapper)).toBe('A')
+    expect(wrapper.find('.slide-slots').attributes('aria-live')).toBe('polite')
+    await wrapper.trigger('pointerleave')
+    vi.advanceTimersByTime(1000)
+    await nextTick()
+    expect(activeTitle(wrapper)).toBe('B')
+    expect(wrapper.find('.slide-slots').attributes('aria-live')).toBe('off')
+    await wrapper.trigger('focusin')
+    vi.advanceTimersByTime(3000)
+    await nextTick()
+    expect(activeTitle(wrapper)).toBe('B')
+  })
+
+  it('does not animate when the user prefers reduced motion', async () => {
+    vi.useFakeTimers()
+    window.matchMedia = vi.fn(() => ({ matches: true }))
+    try {
+      const wrapper = mountSlides({ animation: { time: 1000 } })
+      await nextTick()
+      vi.advanceTimersByTime(3000)
+      await nextTick()
+      expect(activeTitle(wrapper)).toBe('A')
+    } finally {
+      delete window.matchMedia
+    }
+  })
 })

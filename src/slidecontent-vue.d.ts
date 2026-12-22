@@ -14,9 +14,21 @@ export interface SlideContentProps {
   name?: string;
   /** Extra class for the root element. */
   type?: string;
-  /** Show the previous/next buttons and the bullets. */
+  /** Show the previous/next buttons (and the bullets, unless `bullets` says otherwise). */
   nav?: boolean;
+  /** Show the bullets; follows `nav` when not set. */
+  bullets?: boolean;
   animation?: SlideContentAnimation;
+  /** Go from the last slide back to the first (default true). */
+  loop?: boolean;
+  /** Pause the animation while the mouse is over the slider (default true). */
+  pauseOnHover?: boolean;
+  /** Change slides by dragging with mouse, pen or touch (default true). */
+  swipe?: boolean;
+  /** Change slides with the arrow keys when the focus is in the slider (default true). */
+  keyboard?: boolean;
+  /** Height: number in px or any CSS length (default 300px). */
+  height?: number | string;
   border?: boolean;
   squared?: boolean;
   /** aria-label of the previous button (default "Previous slide"). */
