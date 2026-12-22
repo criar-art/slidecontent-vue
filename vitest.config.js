@@ -8,6 +8,7 @@ export default {
   test: {
     globals: true,
     environment: 'jsdom',
+    include: ['src/**/*.spec.js'],
     setupFiles: [
       'vitest.setup.js',
     ],
