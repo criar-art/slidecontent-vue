@@ -3,6 +3,7 @@ import pkg from '../package.json'
 
 export const configApp = {
   name: 'slidecontent-vue',
+  packageManagers: ['pnpm', 'yarn', 'bun'],
   npm: 'https://www.npmjs.com/package/slidecontent-vue',
   github: 'https://github.com/criar-art/slidecontent-vue',
   linkedin: 'https://www.linkedin.com/in/lucasferreiralimax',
