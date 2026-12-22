@@ -3,7 +3,19 @@
 
 ## Recommended IDE Setup
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.vscode-typescript-vue-plugin).
+[VSCode](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+
+## Stack
+
+| Tool | Version |
+| --- | --- |
+| Node.js | `^22.22.3` or `>=24.15.0` |
+| Vue | 3.5 |
+| Vue Router | 5 |
+| Vue I18n | 11 |
+| Vite | 8 |
+| Vitest | 5 |
+| Cypress | 16 |
 
 ## Customize configuration
 

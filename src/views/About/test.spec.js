@@ -3,6 +3,9 @@ import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import About from "./index.vue";
 
+// Vite inlines small assets as data URIs, larger ones keep their file name
+const assetSrc = (name) => new RegExp(`${name}(-[\\w-]+)?\\.svg|^data:image/svg\\+xml`);
+
 const wrapper = mount(About);
 
 describe("About", () => {
@@ -12,21 +15,21 @@ describe("About", () => {
   it("should render Angular logo with correct attributes", () => {
     const angularLogo = wrapper.find('img[alt="Angular Logo"]');
     expect(angularLogo.exists()).toBeTruthy();
-    expect(angularLogo.attributes("src")).toContain("logo-angular.svg");
+    expect(angularLogo.attributes("src")).toMatch(assetSrc("logo-angular"));
     expect(angularLogo.attributes("width")).toBe("150");
   });
 
   it("should render Ember logo with correct attributes", () => {
     const emberLogo = wrapper.find('img[alt="Ember Logo"]');
     expect(emberLogo.exists()).toBeTruthy();
-    expect(emberLogo.attributes("src")).toContain("logo-ember.svg");
+    expect(emberLogo.attributes("src")).toMatch(assetSrc("logo-ember"));
     expect(emberLogo.attributes("width")).toBe("80");
   });
 
   it("should render React logo with correct attributes", () => {
     const reactLogo = wrapper.find('img[alt="React Logo"]');
     expect(reactLogo.exists()).toBeTruthy();
-    expect(reactLogo.attributes("src")).toContain("logo-react.svg");
+    expect(reactLogo.attributes("src")).toMatch(assetSrc("logo-react"));
     expect(reactLogo.attributes("width")).toBe("90");
   });
 
