@@ -1,6 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { slideContentKey } from './context'
+import {
+  exitFullscreen,
+  FULLSCREEN_EVENTS,
+  fullscreenElement,
+  fullscreenSupported,
+  isKeyboardFocus,
+  requestFullscreen,
+} from './fullscreen'
 
 defineOptions({ name: 'SlideContent' })
 
@@ -32,9 +40,13 @@ const props = defineProps({
   labelPrev: { type: String, default: 'Previous slide' },
   labelNext: { type: String, default: 'Next slide' },
   labelBullet: { type: String, default: 'Go to slide' },
+  /** Show a button that puts the slider in fullscreen (when the browser supports it). */
+  fullscreen: Boolean,
+  labelFullscreen: { type: String, default: 'Enter fullscreen' },
+  labelExitFullscreen: { type: String, default: 'Exit fullscreen' },
 })
 
-const emit = defineEmits(['change'])
+const emit = defineEmits(['change', 'fullscreenChange'])
 
 const DEFAULT_TIME = 6000
 const SWIPE_DISTANCE = 50
@@ -168,7 +180,8 @@ function onPointerLeave() {
   startTimer()
 }
 
-function onFocusIn() {
+function onFocusIn(event) {
+  if (!isKeyboardFocus(event.target)) return
   focused = true
   stopTimer()
 }
@@ -196,13 +209,39 @@ function onClickCapture(event) {
   }
 }
 
-defineExpose({ prev, next, go, activeIndex })
+// Fullscreen
+const root = ref(null)
+const isFullscreen = ref(false)
+const canFullscreen = ref(false)
+
+function onFullscreenChange() {
+  const now = fullscreenElement() === root.value
+  if (now === isFullscreen.value) return
+  isFullscreen.value = now
+  emit('fullscreenChange', now)
+}
+
+function toggleFullscreen() {
+  return isFullscreen.value ? exitFullscreen() : requestFullscreen(root.value)
+}
+
+onMounted(() => {
+  canFullscreen.value = fullscreenSupported()
+  FULLSCREEN_EVENTS.forEach((name) => document.addEventListener(name, onFullscreenChange))
+})
+
+onBeforeUnmount(() => {
+  FULLSCREEN_EVENTS.forEach((name) => document.removeEventListener(name, onFullscreenChange))
+})
+
+defineExpose({ prev, next, go, activeIndex, toggleFullscreen, isFullscreen })
 </script>
 
 <template>
   <section
+    ref="root"
     class="slide-content"
-    :class="[type, `variant-${variant || 'default'}`, { border, squared, swipe }]"
+    :class="[type, `variant-${variant || 'default'}`, { border, squared, swipe, 'is-fullscreen': isFullscreen }]"
     :style="style"
     :aria-label="name"
     aria-roledescription="carousel"
@@ -233,6 +272,26 @@ defineExpose({ prev, next, go, activeIndex })
         </svg>
       </button>
     </div>
+    <button
+      v-if="fullscreen && canFullscreen"
+      class="fullscreen-btn"
+      type="button"
+      :aria-label="isFullscreen ? labelExitFullscreen : labelFullscreen"
+      @click="toggleFullscreen"
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path
+          v-if="isFullscreen"
+          fill="currentColor"
+          d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"
+        />
+        <path
+          v-else
+          fill="currentColor"
+          d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"
+        />
+      </svg>
+    </button>
     <div v-if="showBullets" class="slide-bullets">
       <button
         v-for="(item, index) in items"
@@ -283,8 +342,20 @@ defineExpose({ prev, next, go, activeIndex })
 
 .slide-content.squared,
 .slide-content.squared .btn,
-.slide-content.squared .bullet {
+.slide-content.squared .bullet,
+.slide-content.squared .fullscreen-btn {
   border-radius: 0;
+}
+
+/* Fullscreen: the whole screen, photos shown whole on a dark background */
+.slide-content.is-fullscreen {
+  --sc-fit: var(--slidecontent-fullscreen-fit, contain);
+  background: var(--slidecontent-fullscreen-background, #000);
+  border-radius: 0;
+  height: 100vh;
+  max-height: none;
+  max-width: none;
+  width: 100%;
 }
 
 .btn {
@@ -367,6 +438,33 @@ defineExpose({ prev, next, go, activeIndex })
   cursor: default;
 }
 
+.fullscreen-btn {
+  align-items: center;
+  backdrop-filter: var(--sc-button-filter, none);
+  background: var(--slidecontent-button-background, var(--sc-button-background, #fff));
+  border: 1px solid var(--slidecontent-button-border, var(--sc-button-border, #444));
+  border-radius: 8px;
+  box-shadow: var(--sc-button-shadow, 0 0 0 2px rgba(255, 255, 255, 0.5), 0 0 10px 10px rgba(0, 0, 0, 0.1));
+  color: var(--slidecontent-button-color, var(--sc-button-color, #444));
+  cursor: pointer;
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  transition: 0.3s all;
+  width: 36px;
+  z-index: 3;
+}
+
+.fullscreen-btn:hover,
+.fullscreen-btn:focus-visible {
+  background: var(--sc-button-hover-background, var(--slidecontent-button-color, var(--sc-button-color, #444)));
+  color: var(--sc-button-hover-color, var(--slidecontent-button-background, var(--sc-button-background, #fff)));
+}
+
 /* Ready-made variants */
 
 .slide-content.variant-dark {
@@ -400,7 +498,8 @@ defineExpose({ prev, next, go, activeIndex })
   --sc-bullet-width: 24px;
 }
 
-.slide-content.variant-minimal .btn {
+.slide-content.variant-minimal .btn,
+.slide-content.variant-minimal .fullscreen-btn {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
 }
 

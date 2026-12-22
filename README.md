@@ -62,8 +62,15 @@ createApp(App).use(SlideContentVue).mount('#app');
 | `labelPrev` | `string` | `'Previous slide'` | `aria-label` of the previous button |
 | `labelNext` | `string` | `'Next slide'` | `aria-label` of the next button |
 | `labelBullet` | `string` | `'Go to slide'` | `aria-label` prefix of the bullets (`Go to slide 1`) |
+| `fullscreen` | `boolean` | `false` | Show a button that puts the slider in fullscreen (hidden when the browser has no Fullscreen API, e.g. iPhone) |
+| `labelFullscreen` | `string` | `'Enter fullscreen'` | `aria-label` of the fullscreen button |
+| `labelExitFullscreen` | `string` | `'Exit fullscreen'` | `aria-label` of the fullscreen button in fullscreen |
 
-Event `change`: index of the visible slide.
+Events:
+- `change`: index of the visible slide.
+- `fullscreen-change`: `true` when the slider enters fullscreen, `false` when it leaves.
+
+Through a template ref: `prev()`, `next()`, `go(index)`, `toggleFullscreen()`, `activeIndex` and `isFullscreen`.
 
 ## `SlideItem` props
 
@@ -110,6 +117,8 @@ CSS variables, set on the slider or any parent (they also customize a variant):
 | `--slidecontent-bullet-height` | `10px` |
 | `--slidecontent-title-color` | inherited |
 | `--slidecontent-title-background` | `rgba(255, 255, 255, 0.2)` |
+| `--slidecontent-fullscreen-background` | `#000` |
+| `--slidecontent-fullscreen-fit` | `contain` (`object-fit` of the images in fullscreen) |
 
 Prop animation
 ```vue
@@ -139,6 +148,25 @@ Without loop, with bullets only and a custom height
 </SlideContent>
 ```
 
+Fullscreen
+```vue
+<SlideContent :nav="true" fullscreen @fullscreen-change="(on) => console.log(on)">
+  ...
+</SlideContent>
+```
+In fullscreen the slider takes the whole screen and shows the photos whole on a dark background; Esc leaves and the arrow keys change slides.
+
+Customize a variant
+```vue
+<SlideContent class="my-glass" variant="glass" :nav="true">...</SlideContent>
+
+<style>
+.my-glass {
+  --slidecontent-bullet-active-color: #41b883;
+}
+</style>
+```
+
 Slide with link
 ```vue
 <SlideItem
@@ -153,7 +181,7 @@ Slide with link
 Each `SlideItem` registers itself in the parent `SlideContent`, in page order. The first item with `actived` starts visible, otherwise the first item.
 A manual change (button, bullet, swipe or arrow key) restarts the animation countdown, and a swipe never opens the link of the slide.
 
-Accessibility: the animation pauses while the mouse is over the slider or the focus is inside it, and does not run when the system asks for reduced motion (`prefers-reduced-motion`). Changes made by the user are announced by screen readers, the automatic ones are not.
+Accessibility: the animation pauses while the mouse is over the slider or the keyboard focus is inside it, and does not run when the system asks for reduced motion (`prefers-reduced-motion`). Changes made by the user are announced by screen readers, the automatic ones are not.
 
 ## Development
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import SlideContent from './SlideContent.vue'
@@ -167,7 +167,7 @@ describe('SlideContent', () => {
 
   it('pauses the animation while hovered or focused', async () => {
     vi.useFakeTimers()
-    const wrapper = mountSlides({ animation: { time: 1000 } })
+    const wrapper = mountSlides({ nav: true, animation: { time: 1000 } })
     await nextTick()
     await wrapper.trigger('pointerenter', { pointerType: 'mouse' })
     vi.advanceTimersByTime(3000)
@@ -179,8 +179,22 @@ describe('SlideContent', () => {
     await nextTick()
     expect(activeTitle(wrapper)).toBe('B')
     expect(wrapper.find('.slide-slots').attributes('aria-live')).toBe('off')
-    await wrapper.trigger('focusin')
+    // keyboard focus (focus-visible) pauses
+    wrapper.find('.btn.next').element.focus()
     vi.advanceTimersByTime(3000)
+    await nextTick()
+    expect(activeTitle(wrapper)).toBe('B')
+  })
+
+  it('keeps animating after a mouse click on a button', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountSlides({ nav: true, animation: { time: 1000 } })
+    await nextTick()
+    // a mouse click focuses the button without :focus-visible
+    const button = wrapper.find('.btn.next').element
+    button.matches = () => false
+    await wrapper.find('.btn.next').trigger('focusin')
+    vi.advanceTimersByTime(1000)
     await nextTick()
     expect(activeTitle(wrapper)).toBe('B')
   })
@@ -202,5 +216,63 @@ describe('SlideContent', () => {
   it('applies the variant class', () => {
     expect(mountSlides({ variant: 'glass' }).classes()).toContain('variant-glass')
     expect(mountSlides().classes()).toContain('variant-default')
+  })
+
+  describe('fullscreen', () => {
+    let fullscreenElement = null
+    const fire = () => document.dispatchEvent(new Event('fullscreenchange'))
+
+    beforeEach(() => {
+      fullscreenElement = null
+      Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true })
+      Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => fullscreenElement })
+      HTMLElement.prototype.requestFullscreen = function () {
+        fullscreenElement = this
+        fire()
+        return Promise.resolve()
+      }
+      document.exitFullscreen = () => {
+        fullscreenElement = null
+        fire()
+        return Promise.resolve()
+      }
+    })
+
+    afterEach(() => {
+      delete document.fullscreenEnabled
+      delete document.fullscreenElement
+      delete HTMLElement.prototype.requestFullscreen
+      delete document.exitFullscreen
+    })
+
+    it('shows the button only with the fullscreen prop', async () => {
+      const without = mountSlides()
+      const withButton = mountSlides({ fullscreen: true })
+      await nextTick()
+      expect(without.find('.fullscreen-btn').exists()).toBe(false)
+      expect(withButton.find('.fullscreen-btn').exists()).toBe(true)
+    })
+
+    it('enters and leaves fullscreen and emits fullscreenChange', async () => {
+      const wrapper = mountSlides({ fullscreen: true, labelFullscreen: 'Tela cheia' })
+      await nextTick()
+      const button = wrapper.find('.fullscreen-btn')
+      expect(button.attributes('aria-label')).toBe('Tela cheia')
+      await button.trigger('click')
+      await nextTick()
+      expect(wrapper.classes()).toContain('is-fullscreen')
+      expect(button.attributes('aria-label')).toBe('Exit fullscreen')
+      await button.trigger('click')
+      await nextTick()
+      expect(wrapper.classes()).not.toContain('is-fullscreen')
+      expect(wrapper.emitted('fullscreenChange')).toEqual([[true], [false]])
+    })
+
+    it('hides the button when the browser has no fullscreen', async () => {
+      Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false })
+      const wrapper = mountSlides({ fullscreen: true })
+      await nextTick()
+      expect(wrapper.find('.fullscreen-btn').exists()).toBe(false)
+    })
   })
 })

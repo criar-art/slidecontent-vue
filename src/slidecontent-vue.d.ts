@@ -1,4 +1,4 @@
-import type { DefineComponent, Plugin } from 'vue';
+import type { DefineComponent, Plugin, Ref } from 'vue';
 
 export interface SlideContentAnimation {
   /** Interval between slides in ms (default 6000). */
@@ -42,6 +42,26 @@ export interface SlideContentProps {
   labelNext?: string;
   /** aria-label prefix of the bullets (default "Go to slide"). */
   labelBullet?: string;
+  /** Show a button that puts the slider in fullscreen (when the browser supports it). */
+  fullscreen?: boolean;
+  /** aria-label of the fullscreen button (default "Enter fullscreen"). */
+  labelFullscreen?: string;
+  /** aria-label of the fullscreen button in fullscreen (default "Exit fullscreen"). */
+  labelExitFullscreen?: string;
+  /** Index of the visible slide, after each change. */
+  onChange?: (index: number) => void;
+  /** True when the slider enters fullscreen, false when it leaves. */
+  onFullscreenChange?: (fullscreen: boolean) => void;
+}
+
+/** Methods and state exposed through a template ref. */
+export interface SlideContentExposed {
+  prev(): boolean;
+  next(): boolean;
+  go(index: number): boolean;
+  toggleFullscreen(): Promise<void>;
+  activeIndex: Ref<number>;
+  isFullscreen: Ref<boolean>;
 }
 
 export interface SlideItemProps {

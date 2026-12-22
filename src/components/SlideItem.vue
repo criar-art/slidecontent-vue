@@ -118,7 +118,7 @@ onBeforeUnmount(() => context?.unregister(self))
 
 img {
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--sc-fit, cover);
   pointer-events: none;
   width: 100%;
 }
