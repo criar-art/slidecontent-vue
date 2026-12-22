@@ -33,6 +33,17 @@ const otherAttrs = computed(() => {
   return rest
 })
 
+// Only relative URLs and safe schemes become links (no javascript: or data:)
+const SAFE_SCHEMES = ['http', 'https', 'mailto', 'tel']
+const safeUrl = computed(() => {
+  const url = props.url?.trim()
+  if (!url) return null
+  // Browsers drop control characters and spaces when reading the scheme
+  // eslint-disable-next-line no-control-regex
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url.replace(/[\u0000-\u001F\s]/g, ''))?.[1]
+  return !scheme || SAFE_SCHEMES.includes(scheme.toLowerCase()) ? url : null
+})
+
 const isActive = computed(() => (context ? context.isActive(self) : props.actived))
 const showTitle = computed(() => props.title && !props.titleHidden)
 
@@ -56,9 +67,9 @@ onBeforeUnmount(() => context?.unregister(self))
     :aria-hidden="isActive ? 'false' : 'true'"
   >
     <a
-      v-if="url"
+      v-if="safeUrl"
       class="slide-link"
-      :href="url"
+      :href="safeUrl"
       :target="target"
       :rel="target === '_blank' ? 'noopener noreferrer' : undefined"
       :tabindex="isActive ? undefined : -1"

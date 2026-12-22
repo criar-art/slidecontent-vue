@@ -19,6 +19,16 @@ describe('SlideItem', () => {
     expect(link.attributes('rel')).toBe('noopener noreferrer')
   })
 
+  it('does not link unsafe urls', () => {
+    for (const url of ['javascript:alert(1)', ' JaVa\tscript:alert(1)', 'data:text/html,x']) {
+      const wrapper = mount(SlideItem, { props: { title: 'City', img: '/city.jpg', url } })
+      expect(wrapper.find('a').exists()).toBe(false)
+      expect(wrapper.find('img').exists()).toBe(true)
+    }
+    const relative = mount(SlideItem, { props: { img: '/city.jpg', url: '/about' } })
+    expect(relative.find('a').attributes('href')).toBe('/about')
+  })
+
   it('hides the title with titleHidden but keeps the alt text', () => {
     const wrapper = mount(SlideItem, { props: { title: 'City', img: '/city.jpg', titleHidden: true } })
     expect(wrapper.find('h1').exists()).toBe(false)
