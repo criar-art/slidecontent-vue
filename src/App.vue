@@ -1,63 +1,161 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router';
-import AppHeader from './components/base/AppHeader/index.vue';
-import AppFooter from './components/base/AppFooter/index.vue';
+import Nucleus, { NucleusBox, NucleusCode } from 'nucleus-vue'
+import { SlideContent, SlideItem } from './main-slidecontent'
+import { configApp } from './App.config'
+
+const images = {
+  ermelino: '/assets/ermelino.jpg',
+  favela: '/assets/faveladascriancas.jpg',
+  motorcycle: '/assets/motorcycle.jpg',
+  newYork: '/assets/new-york.jpg',
+}
 </script>
 
-<template lang='pug'>
-AppHeader
-main
-  RouterView
-AppFooter
+<template>
+  <Nucleus :config="configApp">
+    <NucleusBox class="example" title="Navigation without automatic animation">
+      <NucleusCode language="html">
+        {{`<SlideContent name="Example 1" :nav="true" :animation="{ disabled: true }">
+  <SlideItem title="Ermelino Matarazzo" img="/assets/ermelino.jpg" />
+  <SlideItem title="Faith in God" img="/assets/faveladascriancas.jpg" actived />
+  <SlideItem img="/assets/motorcycle.jpg" />
+  <SlideItem img="/assets/new-york.jpg" />
+</SlideContent>`}}
+      </NucleusCode>
+      <SlideContent name="Example 1" :nav="true" :animation="{ disabled: true }">
+        <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+        <SlideItem class="favela" title="Faith in God" :img="images.favela" actived />
+        <SlideItem :img="images.motorcycle" />
+        <SlideItem :img="images.newYork" />
+      </SlideContent>
+    </NucleusBox>
+
+    <NucleusBox class="example" title="Without navigation">
+      <NucleusCode language="html">
+        {{`<SlideContent name="Example 2">
+  <SlideItem title="Ermelino Matarazzo" img="/assets/ermelino.jpg" />
+  <SlideItem title="Faith in God" img="/assets/faveladascriancas.jpg" />
+</SlideContent>`}}
+      </NucleusCode>
+      <SlideContent name="Example 2">
+        <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+        <SlideItem class="favela" title="Faith in God" :img="images.favela" />
+      </SlideContent>
+    </NucleusBox>
+
+    <NucleusBox class="example" title="Prop animation: time and direction">
+      <NucleusCode language="html">
+        {{`<SlideContent
+  name="Example 3"
+  :nav="true"
+  :animation="{ direction: 'prev', time: 10000 }"
+>
+  <SlideItem title="Ermelino Matarazzo" img="/assets/ermelino.jpg" />
+  <SlideItem title="Faith in God" img="/assets/faveladascriancas.jpg" />
+</SlideContent>`}}
+      </NucleusCode>
+      <SlideContent name="Example 3" :nav="true" :animation="{ direction: 'prev', time: 10000 }">
+        <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+        <SlideItem class="favela" title="Faith in God" :img="images.favela" />
+      </SlideContent>
+    </NucleusBox>
+
+    <NucleusBox class="example" title="Prop border">
+      <NucleusCode language="html">
+        {{`<SlideContent name="Example 4" :nav="true" border>
+  ...
+</SlideContent>`}}
+      </NucleusCode>
+      <SlideContent name="Example 4" :nav="true" border>
+        <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+        <SlideItem class="favela" title="Faith in God" :img="images.favela" actived />
+      </SlideContent>
+    </NucleusBox>
+
+    <NucleusBox class="example" title="Prop squared">
+      <NucleusCode language="html">
+        {{`<SlideContent name="Example 5" :nav="true" border squared>
+  ...
+</SlideContent>`}}
+      </NucleusCode>
+      <SlideContent name="Example 5" :nav="true" border squared>
+        <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+        <SlideItem class="favela" title="Faith in God" :img="images.favela" actived />
+      </SlideContent>
+    </NucleusBox>
+
+    <NucleusBox class="example" title="Slides with links and hidden titles">
+      <NucleusCode language="html">
+        {{`<SlideContent name="Example 6" :nav="true">
+  <SlideItem
+    title="slidecontent-vue on GitHub"
+    img="/assets/new-york.jpg"
+    url="https://github.com/criar-art/slidecontent-vue"
+    target="_blank"
+  />
+  <SlideItem title="Motorcycle" img="/assets/motorcycle.jpg" titleHidden />
+</SlideContent>`}}
+      </NucleusCode>
+      <SlideContent name="Example 6" :nav="true">
+        <SlideItem
+          title="slidecontent-vue on GitHub"
+          :img="images.newYork"
+          url="https://github.com/criar-art/slidecontent-vue"
+          target="_blank"
+        />
+        <SlideItem title="Motorcycle" :img="images.motorcycle" titleHidden />
+      </SlideContent>
+    </NucleusBox>
+
+    <NucleusBox class="example" title="Labels of the buttons">
+      <NucleusCode language="html">
+        {{`<SlideContent
+  name="Exemplo 7"
+  :nav="true"
+  labelPrev="Slide anterior"
+  labelNext="Próximo slide"
+  labelBullet="Ir para o slide"
+>
+  ...
+</SlideContent>`}}
+      </NucleusCode>
+      <SlideContent
+        name="Exemplo 7"
+        :nav="true"
+        labelPrev="Slide anterior"
+        labelNext="Próximo slide"
+        labelBullet="Ir para o slide"
+      >
+        <SlideItem title="Ermelino Matarazzo" :img="images.ermelino" />
+        <SlideItem class="favela" title="Fé em Deus" :img="images.favela" />
+      </SlideContent>
+      <p>The buttons show icons: the labels are read by screen readers (aria-label).</p>
+    </NucleusBox>
+
+    <NucleusBox class="example" title="How it works">
+      <p>Each <code>SlideItem</code> registers itself in the parent <code>SlideContent</code>, in page order. The first item with <code>actived</code> starts visible, otherwise the first item.</p>
+      <p>Slides change by the buttons, the bullets, a swipe (mouse, pen or touch) or the automatic animation, every 6 seconds by default. A manual change restarts the countdown.</p>
+      <p>The <code>change</code> event sends the index of the visible slide.</p>
+    </NucleusBox>
+  </Nucleus>
 </template>
 
-<style lang='stylus'>
-@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
-
-@font-face {
-  font-family: 'Font Awesome 6 Free';
-  font-style: normal;
-  font-weight: 900;
-  font-display: block;
-  src: url("assets/webfonts/fa-solid-900.woff2") format("woff2"), url("assets/webfonts/fa-solid-900.ttf") format("truetype");
+<style>
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
-
-@import "./_reset.styl"
-
-:root
-  --primary #289f6a
-  --secondary #647eff
-  --main-color #2c3e50
-
-html
-  background var(--primary)
-
-body
-  margin 0
-  padding 0
-  background #fff
-  &:before,
-  &:after
-    content ""
-    display flex
-    height 20px
-    background var(--primary)
-    background linear-gradient(90deg, var(--primary) 46%, var(--secondary) 100%)
-    box-shadow 0 0 0 1px #fff, 0 0 20px rgba(0,0,0,.4)
-
-#app
-  -moz-osx-font-smoothing grayscale
-  -webkit-font-smoothing antialiased
-  color var(--main-color)
-  font-family 'Avenir', Helvetica, Arial, sans-serif
-  text-align center
-  min-height calc(100vh - 40px)
-  display flex
-  flex-direction column
-
-.page
-  margin-top 2rem
-  padding 4rem
-  border-top 1px solid #eee
-  box-shadow 0 15px 25px rgba(0, 0, 0, .06), 0 -5px 15px rgba(0, 0, 0, .02)
+.example p {
+  margin: 0;
+}
+.example .slide-content {
+  width: 100%;
+}
+.favela h1 {
+  font-family: 'Great Vibes', cursive;
+}
+.favela img {
+  filter: saturate(2) brightness(1.2);
+}
 </style>

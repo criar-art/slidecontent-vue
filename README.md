@@ -1,71 +1,122 @@
 # slidecontent-vue
-[Live preview Project Online slidecontent-vuejs.web.app](https://slidecontent-vuejs.web.app).
 
-## Recommended IDE Setup
+Content slider component for Vue 3: navigation buttons, bullets, swipe (mouse, pen or touch) and automatic animation.
 
-[VSCode](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+<a href="https://slidecontent-vuejs.web.app" target="_blank">Live Preview</a>
 
-## Stack
+Install
+```bash
+npm install slidecontent-vue
+```
 
-| Tool | Version |
+## Compatibility
+
+| slidecontent-vue | Vue |
 | --- | --- |
-| Node.js | `^22.22.3` or `>=24.15.0` |
-| Vue | 3.5 |
-| Vue Router | 5 |
-| Vue I18n | 11 |
-| Vite | 8 |
-| Vitest | 5 |
-| Cypress | 16 |
+| 2.x | 3.4.x / 3.5.x (SSR-safe, e.g. Nuxt) |
 
-## Customize configuration
+No other runtime dependency: the styles are injected by the bundle.
 
-See [Vite Configuration Reference](https://vitejs.dev/config/).
+Development (this repository) requires Node.js `^22.22.3 || ^24.15.0`.
 
-## Project Setup
+Usage basic
+```vue
+<script setup>
+import { SlideContent, SlideItem } from 'slidecontent-vue';
+</script>
+
+<template>
+  <SlideContent name="My slides" :nav="true">
+    <SlideItem title="First" img="/first.jpg" actived />
+    <SlideItem title="Second" img="/second.jpg" />
+  </SlideContent>
+</template>
+```
+
+Or register both components globally
+```js
+import { createApp } from 'vue';
+import SlideContentVue from 'slidecontent-vue';
+import App from './App.vue';
+
+createApp(App).use(SlideContentVue).mount('#app');
+```
+
+## `SlideContent` props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | | Accessible name of the slider (`aria-label`) |
+| `nav` | `boolean` | `false` | Show the previous/next buttons and the bullets |
+| `animation` | `{ time?, direction?, disabled? }` | `{ time: 6000, direction: 'next' }` | Automatic animation: interval in ms, `'next'` or `'prev'`, or `disabled: true` |
+| `border` | `boolean` | `false` | Border and shadow around the slider |
+| `squared` | `boolean` | `false` | Square corners |
+| `type` | `string` | | Extra class for the root element |
+| `labelPrev` | `string` | `'Previous slide'` | `aria-label` of the previous button |
+| `labelNext` | `string` | `'Next slide'` | `aria-label` of the next button |
+| `labelBullet` | `string` | `'Go to slide'` | `aria-label` prefix of the bullets (`Go to slide 1`) |
+
+Event `change`: index of the visible slide.
+
+## `SlideItem` props
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | Title over the image, also its alt text |
+| `img` | `string` | Image URL |
+| `url` | `string` | Makes the slide a link |
+| `target` | `string` | Link target (`_blank` adds `rel="noopener noreferrer"`) |
+| `actived` | `boolean` | Starts as the visible slide (the `actived` class also works) |
+| `titleHidden` | `boolean` | Hide the title, keeping it as alt text |
+
+Prop animation
+```vue
+<SlideContent :nav="true" :animation="{ direction: 'prev', time: 10000 }">
+  ...
+</SlideContent>
+```
+
+Without automatic animation
+```vue
+<SlideContent :nav="true" :animation="{ disabled: true }">
+  ...
+</SlideContent>
+```
+
+Props border and squared
+```vue
+<SlideContent :nav="true" border squared>
+  ...
+</SlideContent>
+```
+
+Slide with link
+```vue
+<SlideItem
+  title="slidecontent-vue on GitHub"
+  img="/new-york.jpg"
+  url="https://github.com/criar-art/slidecontent-vue"
+  target="_blank"
+/>
+```
+
+### How it works
+Each `SlideItem` registers itself in the parent `SlideContent`, in page order. The first item with `actived` starts visible, otherwise the first item.
+A manual change (button, bullet or swipe) restarts the animation countdown, and a swipe never opens the link of the slide.
+
+## Development
 
 ```sh
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Run End-to-End Tests with [Cypress](https://www.cypress.io/)
-
-```sh
-npm run build
-npm run test:e2e # or `npm run test:e2e:ci` for headless testing
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
+npm run dev          # demo app
+npm run test:unit    # Vitest
 npm run lint
+npm run build        # demo app (Firebase Hosting)
+npm run build:module # package in dist/
+npm run publish      # publish dist/ to npm
 ```
 
-### :performing_arts: Com quem você pode conversar sobre o projeto?
-#### Who can you talk to about the project?
-#### ¿Con quién puedes hablar sobre el proyecto?
-#### С кем вы можете поговорить о проекте?
-#### 誰がプロジェクトについて話すことができますか？
-#### À qui pouvez-vous parler du projet?
-#### Proje ile ilgili kiminle konuşabilirsin ?
-#### 你能谈谈这个项目吗？
+### :performing_arts: Who can you talk to about the project?
 
 * :ghost: @lucasferreiralimax
 * :email: lucasferreiralimax@gmail.com

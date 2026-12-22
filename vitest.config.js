@@ -1,29 +1,14 @@
-import { fileURLToPath, URL } from 'node:url'
+import { mergeConfig } from 'vite'
+import { configDefaults, defineConfig } from 'vitest/config'
+import viteConfig from './vite.config.js'
 
-import vue from '@vitejs/plugin-vue'
-
-const pathSrc = fileURLToPath(new URL('./src', import.meta.url));
-
-export default {
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    include: ['src/**/*.spec.js'],
-    setupFiles: [
-      'vitest.setup.js',
-    ],
-  },
-  resolve: {
-    alias: {
-      '@': pathSrc
-    }
-  },
-  plugins: [vue()],
-  css: {
-    preprocessorOptions: {
-      stylus: {
-        additionalData: `@import "${pathSrc}/mixins/_responsive";`,
-      }
-    }
-  },
-}
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    test: {
+      environment: 'jsdom',
+      include: ['src/**/*.spec.js'],
+      exclude: [...configDefaults.exclude, 'cypress/**'],
+    },
+  }),
+)
